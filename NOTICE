@@ -1,0 +1,16 @@
+unitree_bat_rc
+Copyright (C) 2026 SamFisher940425
+
+Unless a file states otherwise, original source code, tools, documentation and
+original hardware design files in this repository are licensed under the
+GNU General Public License, version 3 only (SPDX: GPL-3.0-only).
+See LICENSE for the complete license text. No warranty is provided.
+
+ESP-IDF v5.5.6 is an external dependency. Its source code and components retain
+their original notices and licenses; see the ESP-IDF repository at
+https://github.com/espressif/esp-idf/tree/v5.5.6 and each component's license.
+This project does not relicense third-party SDK code, documents or trademarks.
+
+Downloaded chip/module datasheets, vendor images and local device logs are not
+included in the clean public branch. Refer to vendor documentation through the
+links in docs/Hardware_Spec.md. Original local reference files are preserved.

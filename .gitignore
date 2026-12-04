@@ -1,0 +1,49 @@
+# ESP-IDF generated files and local configuration
+**/build/
+**/sdkconfig
+**/sdkconfig.old
+**/managed_components/
+**/.cache/
+**/.pytest_cache/
+**/__pycache__/
+*.py[cod]
+*.bin
+*.elf
+*.map
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+wifi_config.json
+secrets*.json
+credentials*.json
+wifi_config*.json
+*.nvs
+*.token
+*.pem
+*.key
+
+# Local renderings, downloads, editor state, Windows attachment metadata
+tmp/
+output/
+publish/
+.idea/
+.vscode/
+*.swp
+*.tmp
+*.log
+*Zone.Identifier
+.DS_Store
+Thumbs.db
+
+# Local handover records, host/device traces and downloaded vendor references.
+# Existing private history is retained locally; the public branch is exported cleanly.
+/AGENTS.md
+/docs/Development_Status.md
+/docs/Implementation_Checkpoints.md
+/docs/GPIO_Bringup.md
+/docs/validation/
+/hardware/datasheets/

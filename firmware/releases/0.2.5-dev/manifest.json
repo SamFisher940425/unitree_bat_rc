@@ -1,0 +1,49 @@
+{
+  "firmware_version": "0.2.5-dev",
+  "sdk_version": "v5.5.6",
+  "sdk_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "package_directory": "output/product_baseline/0.2.5-dev",
+  "target": "esp32c3",
+  "flash_settings": {
+    "mode": "dio",
+    "size": "4MB",
+    "frequency": "80m"
+  },
+  "approved_divider_ohm": {
+    "top": 100000,
+    "bottom": 100000
+  },
+  "action_and_ota_min_battery_mv": 2700,
+  "artifacts": [
+    {
+      "file": "bootloader.bin",
+      "initial_blank_board_offset": "0x0",
+      "bytes": 20768,
+      "sha256": "551d010f178ba91aa96509facd7acbfffd2e26d3cd5fda3290da2ebe0c58c24c"
+    },
+    {
+      "file": "partition-table.bin",
+      "initial_blank_board_offset": "0x8000",
+      "bytes": 3072,
+      "sha256": "34e04cbdd359dc4d3cfc3b0237762da1d3a0d8cf8aa729280eecfbaae9fb9ddb"
+    },
+    {
+      "file": "ota_data_initial.bin",
+      "initial_blank_board_offset": "0xd000",
+      "bytes": 8192,
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+    },
+    {
+      "file": "unitree_bat_rc-0.2.5-dev.bin",
+      "initial_blank_board_offset": "0x10000",
+      "bytes": 878960,
+      "sha256": "258ed5484f249a1efe643695af585a5abe93830a0429d8750e202823f503d118"
+    }
+  ],
+  "ota_upload_file": "unitree_bat_rc-0.2.5-dev.bin",
+  "address_scope": "Offsets are for initial programming of a new board only; runtime updates use the official OTA inactive-slot selection",
+  "hardware_validation": "Pending actual product PCB supply/ADC/coil/timing/thermal tests",
+  "project_repository": "https://github.com/SamFisher940425/unitree_bat_rc",
+  "license": "GPL-3.0-only; third-party dependencies retain their licenses",
+  "build_note": "Reference build hashes identify the preserved image set. Rebuilds may differ due to build paths and timestamps."
+}
