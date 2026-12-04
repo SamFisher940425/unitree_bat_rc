@@ -66,6 +66,8 @@ U4 EN 由 R1=10kΩ 上拉、C1=100nF 到地，理想 RC 时间常数 1ms；未�
 
 ## 正式板首次下载与断电复位
 
+H2原生USB直连的接线、Windows COM/Linux ttyACM端口选择及实际烧录命令，见 [README原生USB专节](../README.md#预留h2原生usb直连烧录)。
+
 UART0与原生USB Serial/JTAG都能通过ESP32-C3内置ROM下载固件，不要求板载CP210x。固定 [ESP-IDF v5.5.6首次连接说明](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32c3/get-started/establish-serial-connection.html#flash-using-usb)要求首次USB烧录先手动进入下载模式；本板可用H6接地GPIO9并重新上电代替BOOT/RESET。GPIO8已有上拉。
 
 | 方式 | 数据接线 | 供电与电脑端口 |

@@ -51,6 +51,15 @@ bash tools/flash_baseline_wsl.sh COM5 --dry-run
 
 默认通过Windows用户Home发现该环境。自定义环境时，`BAT_RC_WINDOWS_PYTHON`应指向Windows Python可执行文件在WSL中的路径。Windows程序互操作见 [微软说明](https://learn.microsoft.com/en-us/windows/wsl/filesystems#run-windows-tools-from-linux)。使用Windows COM无需USB透传。
 
+两种硬件连接都适用，端口由电脑实际枚举决定：
+
+| 产品数据接口 | Windows | Linux或已透传WSL |
+| --- | --- | --- |
+| H2原生USB / GPIO19 D+、GPIO18 D− | 原生USB对应的COM号 | 通常`/dev/ttyACM0` |
+| H3 UART0 / 外接USB-UART适配器 | 适配器对应的COM号 | 通常`/dev/ttyUSB0` |
+
+H2直连不需要外部USB-UART，也不需要为烧录切换业务固件的控制台配置。H2没有VBUS，独立供电、H6首次下载步骤和USB直连命令见 [README原生USB专节](../README.md#预留h2原生usb直连烧录)。
+
 ## 完全使用WSL Linux串口
 
 按照 [微软USB透传说明](https://learn.microsoft.com/en-us/windows/wsl/connect-usb) 将选定设备挂入WSL。以下BUSID只是示例，必须按`usbipd list`的真实设备替换；不要共享无关设备。

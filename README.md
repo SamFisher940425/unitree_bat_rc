@@ -57,12 +57,43 @@ IDF_PY_BUILD_JOBS=8 ./tools/with_idf.sh idf.py -C firmware build
 - 原生USB：GND→H2.1，D+→H2.2，D−→H2.3，无需外部USB-UART。
 - H2没有VBUS，H3也没有供电脚，产品需从自身电源路径供电。断电复位时应确认3.3V真正掉下，必要时断开外部信号排除回灌。
 
-### Linux / WSL原生串口
+### 预留H2：原生USB直连烧录
+
+H2连接ESP32-C3内部的USB Serial/JTAG控制器，电脑USB数据线可直接接到它，不需要CP2102等USB-UART适配器。它在Windows仍显示为`COMx`，在Linux通常是`/dev/ttyACM0`；因此烧录命令使用COM参数也可以是在走原生USB。依据见 [乐鑫原生USB说明](https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32c3/api-guides/usb-serial-jtag-console.html)。
+
+| 电脑USB信号 | 产品接线 |
+| --- | --- |
+| GND | H2.1 / GND |
+| D+ | H2.2 / GPIO19 |
+| D− | H2.3 / GPIO18 |
+| VBUS / 5V | 不接H2；H2.4为NC，留空 |
+
+H2没有供电脚，产品仍需从自身电源路径独立供电；这里使用的是H2数据排针，充电模块的Type-C接口不承担固件下载。
+
+1. 确认产品真正断电，短接H6，使GPIO9接地。
+2. 给产品独立供电进入ROM下载，再接上述USB数据线。
+3. Windows查看设备管理器或列出端口，选择本次H2连接新出现的COM号；不用沿用USB-UART适配器的COM号。Linux选择实际`/dev/ttyACM*`。
+4. 写入完整初始镜像。成功后断开USB数据线和产品电源、移除H6，再上电正常运行。
+
+**WSL调用Windows工具，无需USB透传：**以下使用本地0.2.5-dev封存包，包的放置及校验规则见下方说明。`COM7`仅作原生USB端口示例，请按实际值替换。
+
+```bash
+bash tools/flash_baseline_wsl.sh --list-ports
+BAT_RC_USB_COM=COM7
+bash tools/flash_baseline_wsl.sh "$BAT_RC_USB_COM" --dry-run
+bash tools/flash_baseline_wsl.sh "$BAT_RC_USB_COM"
+```
+
+**Linux或已USB透传的WSL：**将下方完整烧录命令中的`BAT_RC_PORT`设为实际原生USB节点，例如`/dev/ttyACM0`，四段镜像及地址相同。该命令使用自行编译的镜像。
+
+USB硬件支持自动进入下载模式；本项目封存烧录脚本使用`--before no_reset --after no_reset`，仍按上述人工H6/断电流程操作。换板后应重新确认端口。正式产品板USB数据通路尚待实物验证，本说明没有把方法核对当作实际烧录通过。
+
+### Linux / WSL完整烧录命令（H2 USB与H3 UART通用）
 
 WSL使用Linux串口前，需要按 [微软USB透传说明](https://learn.microsoft.com/en-us/windows/wsl/connect-usb) 把设备挂接到WSL。Windows的COM5不是Linux的设备路径；透传后用实际的`/dev/ttyUSB*`或`/dev/ttyACM*`。
 
 ```bash
-BAT_RC_PORT=/dev/ttyUSB0  # 按实际设备替换
+BAT_RC_PORT=/dev/ttyACM0  # H2原生USB；H3的USB-UART通常改为/dev/ttyUSB0，以实际枚举为准
 
 ./tools/with_idf.sh python -m esptool --chip esp32c3 --port "$BAT_RC_PORT" --baud 460800 \
   --before no_reset --after no_reset write_flash \
@@ -75,9 +106,9 @@ BAT_RC_PORT=/dev/ttyUSB0  # 按实际设备替换
 
 `no_reset`对应人工H6/电源操作。成功条件为命令退出0且写入通过哈希校验；传输不稳时可把波特率改为115200。
 
-### WSL调用Windows工具（免USB透传）
+### WSL调用Windows工具（H2 USB与H3 UART通用，免USB透传）
 
-WSL可以直接调用Windows的Python/esptool，设备仍由Windows管理。准备Windows隔离环境和自定义路径的方法见 [环境说明](docs/Environment_Setup.md)。
+WSL可以直接调用Windows的Python/esptool，设备仍由Windows管理。H2原生USB与H3 USB-UART都使用各自实际枚举的COM号，脚本对两种连接均适用；下例COM5仅为示例。准备Windows隔离环境和自定义路径的方法见 [环境说明](docs/Environment_Setup.md)。
 
 固定版本批量工具：
 
