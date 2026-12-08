@@ -2,15 +2,16 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Initial programming of new boards, using Windows esptool from WSL.
 set -euo pipefail
+readonly firmware_version='0.2.6-dev'
 
 usage() {
-    cat <<'EOF'
+    cat <<EOF
 Usage:
   bash tools/flash_baseline_wsl.sh --list-ports
   bash tools/flash_baseline_wsl.sh COM5 --dry-run
   bash tools/flash_baseline_wsl.sh COM5
 
-Writes the preserved 0.2.5-dev initial image set, including initial OTA data.
+Writes the preserved ${firmware_version} initial image set, including initial OTA data.
 Enter ROM download mode with H6 before running. Power-cycle with H6 removed
 after success. This is an initial-programming command, not a field OTA update.
 EOF
@@ -48,23 +49,25 @@ if [[ "$1" == '--list-ports' ]]; then
 fi
 
 task_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-package="$task_root/output/product_baseline/0.2.5-dev"
+package="$task_root/output/firmware/$firmware_version"
+app_image="unitree_bat_rc-$firmware_version.bin"
 command -v wslpath >/dev/null || fail 'wslpath is required; run this script in WSL'
 baud="${BAT_RC_FLASH_BAUD:-460800}"
 [[ "$baud" =~ ^[1-9][0-9]*$ ]] || fail 'BAT_RC_FLASH_BAUD must be a positive integer'
 
-python3 - "$task_root" <<'PY'
+python3 - "$task_root" "$firmware_version" <<'PY'
 from pathlib import Path
 import hashlib
 import json
 import sys
 
 root = Path(sys.argv[1]).resolve()
-package = (root / 'output/product_baseline/0.2.5-dev').resolve()
-manifest = json.loads((root / 'firmware/releases/0.2.5-dev/manifest.json').read_text())
+version = sys.argv[2]
+package = (root / 'output/firmware' / version).resolve()
+manifest = json.loads((root / 'firmware/releases' / version / 'manifest.json').read_text())
 expected = {'bootloader.bin': '0x0', 'partition-table.bin': '0x8000',
-            'ota_data_initial.bin': '0xd000', 'unitree_bat_rc-0.2.5-dev.bin': '0x10000'}
-if not package.is_relative_to(root) or manifest['firmware_version'] != '0.2.5-dev' or manifest['target'] != 'esp32c3':
+            'ota_data_initial.bin': '0xd000', f'unitree_bat_rc-{version}.bin': '0x10000'}
+if not package.is_relative_to(root) or manifest['firmware_version'] != version or manifest['target'] != 'esp32c3':
     raise SystemExit('ERROR: Unexpected baseline package or target')
 artifacts = manifest['artifacts']
 if len(artifacts) != 4 or {a['file']: a['initial_blank_board_offset'] for a in artifacts} != expected:
@@ -77,9 +80,9 @@ for artifact in artifacts:
     if len(data) != artifact['bytes'] or hashlib.sha256(data).hexdigest() != artifact['sha256']:
         raise SystemExit('ERROR: Baseline image size/SHA256 mismatch: ' + artifact['file'])
     if artifact['file'].startswith('unitree_bat_rc-'):
-        if data[48:80].split(b'\0', 1)[0] != b'0.2.5-dev':
+        if data[48:80].split(b'\0', 1)[0] != version.encode('ascii'):
             raise SystemExit('ERROR: Application version does not match the baseline')
-print('PASS: preserved 0.2.5-dev images, offsets and SHA256 match')
+print(f'PASS: preserved {version} images, offsets and SHA256 match')
 PY
 
 version="$("$win_python" -m esptool version | tr -d '\r' | tail -n 1)"
@@ -90,7 +93,7 @@ command=("$win_python" -m esptool --chip esp32c3 --port "$port" --baud "$baud"
     0x0 "$(wslpath -w "$package/bootloader.bin")"
     0x8000 "$(wslpath -w "$package/partition-table.bin")"
     0xd000 "$(wslpath -w "$package/ota_data_initial.bin")"
-    0x10000 "$(wslpath -w "$package/unitree_bat_rc-0.2.5-dev.bin")")
+    0x10000 "$(wslpath -w "$package/$app_image")")
 printf 'Initial programming command:'
 printf ' %q' "${command[@]}"
 printf '\n'

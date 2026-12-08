@@ -11,7 +11,7 @@ typedef struct { uint32_t version; action_times_t times; } timing_blob_t;
 typedef struct { uint32_t version; network_config_t network; } network_blob_t;
 static SemaphoreHandle_t s_lock;
 static nvs_handle_t s_nvs;
-static action_times_t s_times = {500, 500, 2000};
+static action_times_t s_times = {APP_DEFAULT_SHORT_MS, APP_DEFAULT_RELEASE_MS, APP_DEFAULT_LONG_MS};
 static network_config_t s_network = {.device_name = "Unitree Bat RC"};
 static char s_token[APP_TOKEN_HEX_LEN + 1];
 

@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = '0.2.6-dev'
 
 
 class FlashBaselineTests(unittest.TestCase):
@@ -21,23 +22,23 @@ class FlashBaselineTests(unittest.TestCase):
         (self.root / 'tools').mkdir()
         self.script = self.root / 'tools/flash_baseline_wsl.sh'
         shutil.copy2(ROOT / 'tools/flash_baseline_wsl.sh', self.script)
-        self.package = self.root / 'output/product_baseline/0.2.5-dev'
+        self.package = self.root / 'output/firmware' / VERSION
         self.package.mkdir(parents=True)
         self.contents = {}
         artifacts = []
         names = [('bootloader.bin', '0x0'), ('partition-table.bin', '0x8000'),
-                 ('ota_data_initial.bin', '0xd000'), ('unitree_bat_rc-0.2.5-dev.bin', '0x10000')]
+                 ('ota_data_initial.bin', '0xd000'), (f'unitree_bat_rc-{VERSION}.bin', '0x10000')]
         for name, offset in names:
             data = bytearray(288)
             data[0], data[12], data[23] = 0xe9, 5, 1
-            data[48:57] = b'0.2.5-dev'
+            data[48:57] = VERSION.encode('ascii')
             self.contents[name] = bytes(data)
             (self.package / name).write_bytes(data)
             artifacts.append({'file': name, 'initial_blank_board_offset': offset,
                               'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
-        manifest = self.root / 'firmware/releases/0.2.5-dev/manifest.json'
-        manifest.parent.mkdir(parents=True)
-        manifest.write_text(json.dumps({'firmware_version': '0.2.5-dev', 'target': 'esp32c3', 'artifacts': artifacts}))
+        self.manifest = self.root / 'firmware/releases' / VERSION / 'manifest.json'
+        self.manifest.parent.mkdir(parents=True)
+        self.manifest.write_text(json.dumps({'firmware_version': VERSION, 'target': 'esp32c3', 'artifacts': artifacts}))
         self.log = self.root / 'calls.jsonl'
         fake = self.root / 'fake_python.exe'
         fake.write_text("""#!/usr/bin/env python3
@@ -96,7 +97,7 @@ else:
         self.assertNotIn('erase_flash', command)
         for offset in ['0x0', '0x8000', '0xd000', '0x10000']:
             self.assertIn(offset, command)
-        self.assertTrue(command[-1].endswith('unitree_bat_rc-0.2.5-dev.bin'))
+        self.assertTrue(command[-1].endswith(f'unitree_bat_rc-{VERSION}.bin'))
 
     def test_listing_is_metadata_only(self):
         result, calls = self.run_tool('--list-ports')
@@ -119,6 +120,20 @@ else:
         result, calls = self.run_tool('COM77')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(calls, [['-m', 'esptool', 'version']])
+
+    def test_old_application_version_blocks_transport_even_with_matching_hash(self):
+        name = f'unitree_bat_rc-{VERSION}.bin'
+        old = bytearray(self.contents[name])
+        old[48:57] = b'0.2.5-dev'
+        (self.package / name).write_bytes(old)
+        manifest = json.loads(self.manifest.read_text())
+        for artifact in manifest['artifacts']:
+            if artifact['file'] == name:
+                artifact['sha256'] = hashlib.sha256(old).hexdigest()
+        self.manifest.write_text(json.dumps(manifest))
+        result, calls = self.run_tool('COM77')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls, [])
 
 
 if __name__ == '__main__':

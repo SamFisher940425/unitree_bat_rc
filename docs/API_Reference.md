@@ -1,6 +1,6 @@
 # HTTP API 参考
 
-版本：2026-12-04，固件0.2.5-dev，正在进行正式固件的开发板引脚联调。第一版仅可信局域网 HTTP；不提供保证开机、关机或 VBUS 自动控制的接口。
+版本：2026-12-08，固件0.2.6-dev，默认时序500/500/3000ms、长按上限5000ms。第一版仅可信局域网 HTTP；不提供保证开机、关机或 VBUS 自动控制的接口。
 
 ## 通用约定
 
@@ -72,7 +72,7 @@ POST /trigger 仅接受：
   "accepted_ms":12000,
   "started_ms":0,
   "ended_ms":0,
-  "timing":{"short_press_ms":500,"release_ms":500,"long_press_ms":2000},
+  "timing":{"short_press_ms":500,"release_ms":500,"long_press_ms":3000},
   "error":null,
   "deduplicated":false
 }
@@ -88,12 +88,12 @@ operation_id 为8位启动随机标识、连字符和8位计数器。动作依�
 
 ## 时序配置
 
-GET /config 顶层返回 short_press_ms、release_ms、long_press_ms 和 limits。默认500/500/2000ms。
+GET /config 顶层返回 short_press_ms、release_ms、long_press_ms 和 limits。默认500/500/3000ms，仅用于首次没有times配置的NVS；升级保留已有合法时序，不自动覆盖。旧设备使用下方PUT或控制页保存新值。
 
 PUT /config 必须一次提供全部时序：
 
 ~~~json
-{"request_id":"cfg-example-001","short_press_ms":500,"release_ms":500,"long_press_ms":2000}
+{"request_id":"cfg-example-001","short_press_ms":500,"release_ms":500,"long_press_ms":3000}
 ~~~
 
 验证后在维护互斥区保存 NVS，确认提交成功才更新 RAM，返回三项时序和 request_id。动作、OTA 或其他维护进行时返回409。PUT 的 request_id 用于关联响应，不提供动作记录式去重；客户端仍不自动重发，结果不明时 GET /config 核对。
@@ -102,15 +102,15 @@ PUT /config 必须一次提供全部时序：
 | --- | --- |
 | short_min_ms / short_max_ms | 50 / 1500 |
 | release_min_ms / release_max_ms | 50 / 5000 |
-| long_min_ms / long_max_ms | 100 / 2800 |
-| max_continuous_on_ms | 3000 |
-| max_total_on_ms | 3500（短按+长按；独立 ISR 按实际剩余预算截止） |
-| max_sequence_ms | 10000 |
+| long_min_ms / long_max_ms | 100 / 5000 |
+| max_continuous_on_ms | 5500 |
+| max_total_on_ms | 7000（短按+长按；独立 ISR 按实际剩余预算截止） |
+| max_sequence_ms | 13000 |
 | action_min_battery_mv / ota_min_battery_mv | 2700 / 2700（0.2.4-dev起） |
 | sample_max_age_ms | 5000 |
 | experimental | true |
 
-时序还必须满足短按+长按≤3500ms、三段总和≤10000ms。步骤迟到超过200ms失败关闭；ISR 截止故障保持到重启。这些是软件实验限制，电气、热和实际按键时序尚未实体批准；HTTP 不能放宽独立保护限制。
+时序还必须满足短按+长按≤7000ms、三段总和≤13000ms。当前各字段最大组合为1500/5000/5000ms；独立保护为每个通电段及整个序列保留200ms调度迟到余量，并留额外截止裕量。步骤迟到超过200ms失败关闭；ISR 截止故障保持到重启。这些是软件实验限制，电气、热和实际按键时序尚未实体批准；HTTP 不能放宽独立保护限制。
 
 ## 重启与 OTA
 
@@ -209,7 +209,7 @@ python3 tools/api_client.py --url http://192.168.1.50 info
 python3 tools/api_client.py --url http://192.168.1.50 status
 python3 tools/api_client.py --url http://192.168.1.50 trigger --request-id manual-unique-001
 python3 tools/api_client.py --url http://192.168.1.50 operation --request-id manual-unique-001
-python3 tools/api_client.py --url http://192.168.1.50 set-config --short 500 --release 500 --long 2000
+python3 tools/api_client.py --url http://192.168.1.50 set-config --short 500 --release 500 --long 3000
 python3 tools/api_client.py --url http://192.168.1.50 --timeout 180 ota firmware/build/unitree_bat_rc.bin
 ~~~
 

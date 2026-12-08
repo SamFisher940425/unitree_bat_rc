@@ -3,6 +3,15 @@
 #include <stdio.h>
 #include <string.h>
 
+_Static_assert(APP_MAX_CONTINUOUS_ON_MS > APP_LONG_MAX_MS + APP_MAX_STEP_LAG_MS &&
+               APP_MAX_CONTINUOUS_ON_MS > APP_SHORT_MAX_MS + APP_MAX_STEP_LAG_MS,
+               "Continuous cutoff must allow a full pulse and permitted scheduling lag");
+_Static_assert(APP_MAX_TOTAL_ON_MS > APP_SHORT_MAX_MS + APP_LONG_MAX_MS + 2U * APP_MAX_STEP_LAG_MS,
+               "Cumulative cutoff must allow both pulses and permitted scheduling lag");
+_Static_assert(APP_MAX_SEQUENCE_MS > APP_SHORT_MAX_MS + APP_RELEASE_MAX_MS + APP_LONG_MAX_MS +
+               3U * APP_MAX_STEP_LAG_MS,
+               "Sequence cutoff must allow all phases and permitted scheduling lag");
+
 uint64_t model_pulse_budget_us(uint64_t used)
 {
     uint64_t total = APP_MAX_TOTAL_ON_MS * 1000ULL;

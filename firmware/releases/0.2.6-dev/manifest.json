@@ -1,0 +1,61 @@
+{
+  "firmware_version": "0.2.6-dev",
+  "sdk_version": "v5.5.6",
+  "target": "esp32c3",
+  "default_timing_ms": {
+    "short": 500,
+    "release": 500,
+    "long": 3000
+  },
+  "long_max_ms": 5000,
+  "independent_cutoffs_ms": {
+    "continuous": 5500,
+    "total_on": 7000,
+    "sequence": 13000
+  },
+  "minimum_battery_mv": 2700,
+  "saved_nvs_timing": "preserved; new defaults only when no stored timing exists",
+  "hardware_validation": "new power circuit pending physical timing/current/thermal verification",
+  "artifacts": [
+    {
+      "file": "bootloader.bin",
+      "initial_blank_board_offset": "0x0",
+      "bytes": 20768,
+      "sha256": "551d010f178ba91aa96509facd7acbfffd2e26d3cd5fda3290da2ebe0c58c24c"
+    },
+    {
+      "file": "partition-table.bin",
+      "initial_blank_board_offset": "0x8000",
+      "bytes": 3072,
+      "sha256": "34e04cbdd359dc4d3cfc3b0237762da1d3a0d8cf8aa729280eecfbaae9fb9ddb"
+    },
+    {
+      "file": "ota_data_initial.bin",
+      "initial_blank_board_offset": "0xd000",
+      "bytes": 8192,
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+    },
+    {
+      "file": "unitree_bat_rc-0.2.6-dev.bin",
+      "initial_blank_board_offset": "0x10000",
+      "bytes": 878928,
+      "sha256": "d006a597e0d8f933bc6ca1bce0a5f28ce8b3925bb892d32a8a79768f4e64f8e3"
+    }
+  ],
+  "ota_upload_file": "unitree_bat_rc-0.2.6-dev.bin",
+  "sdk_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "package_directory": "output/firmware/0.2.6-dev",
+  "flash_settings": {
+    "mode": "dio",
+    "size": "4MB",
+    "frequency": "80m"
+  },
+  "approved_divider_ohm": {
+    "top": 100000,
+    "bottom": 100000
+  },
+  "address_scope": "Offsets are for initial programming of a new board only; runtime updates use the official OTA inactive-slot selection",
+  "project_repository": "https://github.com/SamFisher940425/unitree_bat_rc",
+  "license": "GPL-3.0-only; third-party dependencies retain their licenses",
+  "build_note": "Reference image hashes identify the preserved 0.2.6-dev build. Rebuilds may differ due to build paths and timestamps."
+}

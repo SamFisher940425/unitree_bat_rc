@@ -42,6 +42,8 @@ py -3.12 -m venv "$env:USERPROFILE\.espressif\python_env\unitree_bat_rc_py312"
 & "$env:USERPROFILE\.espressif\python_env\unitree_bat_rc_py312\Scripts\python.exe" -m pip install esptool==4.14.0
 ```
 
+当前批量脚本固定使用0.2.6-dev校验包，四份镜像应位于`output/firmware/0.2.6-dev/`，校验清单为`firmware/releases/0.2.6-dev/manifest.json`。
+
 在WSL项目目录验证：
 
 ```bash

@@ -1,8 +1,8 @@
 #pragma once
 #include "hal/adc_types.h"
 
-/* GPIO mapping matches both 2026-12-04 netlists; numbers are GPIOs, not pads. */
-#define BOARD_COIL_EN_GPIO 3                 /* U4 pad 6 -> R2 1k -> U3 EN */
+/* GPIO mapping matches both 2026-12-08 netlists; numbers are GPIOs, not pads. */
+#define BOARD_COIL_EN_GPIO 3                 /* U4 pad 6 -> R2 1k -> Q2 gate; switches boost return */
 #define BOARD_COIL_ACTIVE_LEVEL 1
 #define BOARD_COIL_INACTIVE_LEVEL 0
 #define BOARD_BATTERY_ADC_GPIO 0             /* U4 pad 12, ADC1 channel 0 */
@@ -10,7 +10,7 @@
 #define BOARD_BATTERY_ADC_ATTEN ADC_ATTEN_DB_12
 #define BOARD_BATTERY_ADC_BITWIDTH ADC_BITWIDTH_12
 #define BOARD_BATTERY_ADC_MAX_RAW ((1U << BOARD_BATTERY_ADC_BITWIDTH) - 1U)
-/* User-approved R4 change from 150k to 100k; original hardware files retained. */
+/* R4/R8 are both 100k in the 2026-12-08 schematic and netlists. */
 #define BOARD_BATTERY_DIVIDER_TOP_OHM 100000
 #define BOARD_BATTERY_DIVIDER_BOTTOM_OHM 100000
 #define BOARD_VBUS_DETECT_GPIO 1             /* U4 pad 13, CHR_DET */
